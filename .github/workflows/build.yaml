@@ -1,0 +1,42 @@
+name: Build and Test
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            pwa/package-lock.json
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          npm --prefix pwa ci
+
+      - name: Test
+        run: npm test
+
+      - name: Package VSIX
+        run: npm run package
+
+      - name: Check the phone app bundles React once
+        shell: bash
+        run: |
+          count=$(cat dist/pwa/assets/index-*.js | grep -o 'react.transitional.element' | wc -l)
+          echo "react.transitional.element matches: $count"
+          test "$count" -eq 3
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: my-copilot-remote-vsix
+          path: my-copilot-remote.vsix
+          if-no-files-found: error

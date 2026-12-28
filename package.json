@@ -1,0 +1,120 @@
+{
+  "name": "my-copilot-remote",
+  "displayName": "My Copilot Remote",
+  "description": "Monitor and control your GitHub Copilot agent from your phone over your local network.",
+  "version": "0.1.1",
+  "publisher": "ducklingasa",
+  "private": true,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ducklingasa/RemoteVS.git"
+  },
+  "icon": "assets/icon.png",
+  "license": "UNLICENSED",
+  "engines": {
+    "vscode": "^1.151.0"
+  },
+  "categories": [
+    "AI",
+    "Other"
+  ],
+  "extensionKind": [
+    "workspace"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "myCopilotRemote.showQR",
+        "title": "My Copilot Remote: Show QR Code"
+      },
+      {
+        "command": "myCopilotRemote.copyUrl",
+        "title": "My Copilot Remote: Copy Pairing URL"
+      },
+      {
+        "command": "myCopilotRemote.copyCaUrl",
+        "title": "My Copilot Remote: Copy Certificate Download URL"
+      },
+      {
+        "command": "myCopilotRemote.restart",
+        "title": "My Copilot Remote: Restart Server"
+      },
+      {
+        "command": "myCopilotRemote.rotateToken",
+        "title": "My Copilot Remote: Rotate Access Token"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "my-copilot-remote",
+          "title": "My Copilot Remote",
+          "icon": "assets/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "my-copilot-remote": [
+        {
+          "type": "webview",
+          "id": "myCopilotRemote.qrView",
+          "name": "Phone Connection",
+          "icon": "assets/icon.svg"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "My Copilot Remote",
+      "properties": {
+        "myCopilotRemote.port": {
+          "type": "number",
+          "default": 3000,
+          "description": "First HTTPS port to try; increments up to +20 if busy (one port per VS Code window)."
+        },
+        "myCopilotRemote.notifications": {
+          "type": "boolean",
+          "default": true,
+          "description": "Send push notifications to paired phones when Copilot needs approval, asks a question, or finishes a long turn."
+        },
+        "myCopilotRemote.notifyMinTurnSeconds": {
+          "type": "number",
+          "default": 8,
+          "minimum": 0,
+          "description": "Only notify about a finished turn when it ran at least this many seconds."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build:ext": "node esbuild.mjs",
+    "build:pwa": "npm --prefix pwa run build",
+    "build": "npm run build:ext && npm run build:pwa",
+    "watch:ext": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "package": "npm run typecheck && npm run build && vsce package --no-dependencies --allow-missing-repository --skip-license -o my-copilot-remote.vsix",
+    "vscode:prepublish": "npm run build"
+  },
+  "dependencies": {
+    "node-forge": "^1.3.1",
+    "qrcode": "^1.5.4",
+    "web-push": "^3.6.7",
+    "ws": "^8.18.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/node-forge": "^1.3.11",
+    "@types/qrcode": "^1.5.5",
+    "@types/vscode": "^1.150.0",
+    "@types/web-push": "^3.6.4",
+    "@types/ws": "^8.5.12",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.6.0",
+    "vitest": "^3.0.0"
+  }
+}
